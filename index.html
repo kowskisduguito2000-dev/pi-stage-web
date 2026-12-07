@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ประเมินระยะแผลกดทับ (ต้นแบบ)</title>
+<style>
+  :root { --ink:#1b2430; --muted:#5f6b78; --line:#d9e1e7; --bg:#f6f8fa; --card:#fff; --accent:#12355b; --warn:#b3261e; --ok:#1f7a5a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", "Leelawadee UI", "Noto Sans Thai", sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--accent); color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font-size:18px; }
+  header p { margin:4px 0 0; font-size:12px; opacity:.85; }
+  main { max-width:560px; margin:0 auto; padding:12px 16px 40px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:12px; }
+  .step { font-size:13px; font-weight:700; color:var(--accent); margin-bottom:8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  button, label.btn { appearance:none; border:1px solid var(--accent); background:var(--accent); color:#fff; padding:11px 14px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; flex:1; text-align:center; }
+  button.secondary, label.btn.secondary { background:#fff; color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input[type=file] { display:none; }
+  #stage { position:relative; width:100%; touch-action:none; user-select:none; }
+  #canvas { width:100%; height:auto; display:block; border-radius:8px; background:#e9eef2; }
+  .hint { font-size:13px; color:var(--muted); margin:8px 0 0; }
+  .bar { display:grid; grid-template-columns: 96px 1fr 52px; align-items:center; gap:8px; margin:6px 0; font-size:14px; }
+  .track { height:12px; background:#eef2f5; border-radius:6px; overflow:hidden; }
+  .fill { height:100%; background:#8aa4bf; }
+  .bar.top .fill { background:var(--accent); }
+  .bar.top { font-weight:700; }
+  .result-main { font-size:22px; font-weight:800; margin:2px 0; }
+  .warn { color:var(--warn); font-size:13px; margin-top:8px; }
+  .disclaimer { font-size:12px; color:var(--muted); line-height:1.5; }
+  #status { font-size:13px; color:var(--muted); margin-top:6px; min-height:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ประเมินระยะแผลกดทับจากภาพถ่าย</h1>
+  <p>ต้นแบบงานวิจัย · ภาพประมวลผลในเครื่องของคุณ ไม่ถูกส่งออก</p>
+</header>
+<main>
+  <div class="card">
+    <div class="step">1 · ถ่ายหรือเลือกภาพแผล</div>
+    <div class="row">
+      <label class="btn">📷 ถ่ายภาพ<input id="cam" type="file" accept="image/*" capture="environment"></label>
+      <label class="btn secondary">🖼 เลือกจากเครื่อง<input id="pick" type="file" accept="image/*"></label>
+    </div>
+    <p class="hint">ถ่ายให้แผลอยู่กลางภาพ แสงสว่างพอ ไม่มีเงาบัง</p>
+  </div>
+
+  <div class="card" id="cropCard" hidden>
+    <div class="step">2 · ลากกรอบให้ครอบเฉพาะแผล</div>
+    <div id="stage"><canvas id="canvas"></canvas></div>
+    <p class="hint">ใช้นิ้วลากเป็นกรอบรอบแผล (เผื่อผิวรอบแผลเล็กน้อย) · ถ้าไม่ลากกรอบ จะใช้ทั้งภาพ</p>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary" id="clearBox">ล้างกรอบ</button>
+      <button id="run" disabled>วิเคราะห์</button>
+    </div>
+    <div id="status">กำลังโหลดโมเดล…</div>
+  </div>
+
+  <div class="card" id="resultCard" hidden>
+    <div class="step">3 · ผลการประเมิน</div>
+    <div class="result-main" id="topLabel"></div>
+    <div class="hint" id="topConf"></div>
+    <div id="bars" style="margin-top:10px"></div>
+    <div class="warn" id="warn" hidden></div>
+  </div>
+
+  <div class="card disclaimer">
+    <b>ข้อควรทราบ:</b> เครื่องมือนี้เป็นต้นแบบเพื่อการวิจัย ใช้ช่วยคัดกรองเท่านั้น <b>ไม่ใช่การวินิจฉัย</b>
+    ความแม่นยำโดยประมาณจากการทดสอบกับภาพสาธารณะ: macro-F1 0.74 และอาจต่ำกว่านี้กับภาพจากสถานที่อื่น
+    ทุกผลต้องได้รับการยืนยันโดยพยาบาลผู้เชี่ยวชาญแผลหรือแพทย์
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
